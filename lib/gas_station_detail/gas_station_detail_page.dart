@@ -7,7 +7,7 @@ import 'package:ecofuel/gas_station_detail/widget/other_fuel_prices.dart';
 import 'package:ecofuel/gas_station_detail/widget/route_bar.dart';
 import 'package:ecofuel/gas_station_detail/widget/service_chips.dart';
 import 'package:ecofuel/gas_station_list/enum/fuel_type.dart';
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
+import 'package:ecofuel/gas_station_list/enum/travel_time.dart';
 import 'package:ecofuel/gas_station_list/formatter/address_formatter.dart';
 import 'package:ecofuel/gas_station_list/model/gas_station.dart';
 import 'package:ecofuel/gas_station_list/model/route_result.dart';
@@ -27,7 +27,7 @@ class GasStationDetailPage extends StatefulWidget {
     super.key,
     required this.station,
     required this.fuel,
-    required this.radius,
+    required this.travelTime,
     required this.userCoordinates,
     this.isCheapest = false,
     this.routeService = const RouteService(),
@@ -37,10 +37,10 @@ class GasStationDetailPage extends StatefulWidget {
 
   final GasStation station;
   final FuelType fuel;
-  final SearchRadius radius;
+  final TravelTime travelTime;
   final UserCoordinates userCoordinates;
 
-  /// La moins chère du rayon pour [fuel] : la fiche le dit en surtitre.
+  /// La moins chère de la zone pour [fuel] : la fiche le dit en surtitre.
   final bool isCheapest;
 
   final RouteService routeService;
@@ -55,7 +55,7 @@ class GasStationDetailPage extends StatefulWidget {
     BuildContext context, {
     required GasStation station,
     required FuelType fuel,
-    required SearchRadius radius,
+    required TravelTime travelTime,
     required UserCoordinates userCoordinates,
     bool isCheapest = false,
     RouteService routeService = const RouteService(),
@@ -65,7 +65,7 @@ class GasStationDetailPage extends StatefulWidget {
         builder: (_) => GasStationDetailPage(
           station: station,
           fuel: fuel,
-          radius: radius,
+          travelTime: travelTime,
           userCoordinates: userCoordinates,
           isCheapest: isCheapest,
           routeService: routeService,
@@ -133,7 +133,8 @@ class _GasStationDetailPageState extends State<GasStationDetailPage> {
     final fuel = widget.fuel.label;
 
     if (widget.isCheapest) {
-      return '$fuel · la moins chère à ${widget.radius.label}'.toUpperCase();
+      return '$fuel · la moins chère à ${widget.travelTime.label}'
+          .toUpperCase();
     }
 
     return '$fuel · à ${_distanceFormat.format(_station.distanceInKm)} km'

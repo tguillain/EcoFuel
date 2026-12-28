@@ -25,7 +25,7 @@ abstract final class EffectivePrice {
   /// L'API ne fournit que la distance à vol d'oiseau. Le trajet routier est
   /// plus long — un relevé sur Nantes donne 2,6 km de route pour 1,9 km à vol
   /// d'oiseau. Ce coefficient évite d'appeler le calculateur d'itinéraire pour
-  /// chacune des cent stations d'un rayon.
+  /// chacune des stations de la zone.
   static const double roadDetourFactor = 1.3;
 
   /// Prix effectif de [station], ou `null` si elle ne propose pas [fuel].

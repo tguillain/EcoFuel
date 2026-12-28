@@ -1,17 +1,17 @@
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
+import 'package:ecofuel/gas_station_list/enum/travel_time.dart';
 import 'package:ecofuel/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
-/// Bouton carré ouvrant le choix du rayon de recherche.
+/// Bouton carré ouvrant le choix du temps de route maximum.
 ///
 /// Sur la liste, il se fond dans le panneau blanc de l'en-tête ; sur la carte,
 /// il flotte, blanc et ombré, comme les autres commandes de l'artboard
 /// « Carte · cartes flottantes ».
-class SearchRadiusButton extends StatelessWidget {
-  const SearchRadiusButton({
+class TravelTimeButton extends StatelessWidget {
+  const TravelTimeButton({
     super.key,
-    required this.selectedRadius,
-    required this.onRadiusChanged,
+    required this.selectedTravelTime,
+    required this.onTravelTimeChanged,
     this.isFloating = false,
   });
 
@@ -27,8 +27,8 @@ class SearchRadiusButton extends StatelessWidget {
     spreadRadius: -8,
   );
 
-  final SearchRadius selectedRadius;
-  final ValueChanged<SearchRadius> onRadiusChanged;
+  final TravelTime selectedTravelTime;
+  final ValueChanged<TravelTime> onTravelTimeChanged;
   final bool isFloating;
 
   @override
@@ -37,17 +37,17 @@ class SearchRadiusButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Rayon de recherche : ${selectedRadius.label}',
-      child: PopupMenuButton<SearchRadius>(
-        initialValue: selectedRadius,
-        onSelected: onRadiusChanged,
-        tooltip: 'Changer le rayon de recherche',
+      label: 'Temps de route maximum : ${selectedTravelTime.label}',
+      child: PopupMenuButton<TravelTime>(
+        initialValue: selectedTravelTime,
+        onSelected: onTravelTimeChanged,
+        tooltip: 'Changer le temps de route',
         position: PopupMenuPosition.under,
         itemBuilder: (context) => [
-          for (final radius in SearchRadius.values)
-            PopupMenuItem<SearchRadius>(
-              value: radius,
-              child: Text(radius.label),
+          for (final travelTime in TravelTime.values)
+            PopupMenuItem<TravelTime>(
+              value: travelTime,
+              child: Text(travelTime.label),
             ),
         ],
         // Le bouton dessine lui-même son fond : le rembourrage par défaut du
@@ -67,12 +67,12 @@ class SearchRadiusButton extends StatelessWidget {
           ),
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          // Le rayon s'affiche en clair : une icône de cible se confondait
+          // Le temps s'affiche en clair : une icône de cible se confondait
           // avec le recentrage de la carte.
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              selectedRadius.label,
+              selectedTravelTime.label,
               maxLines: 1,
               style: TextStyle(
                 fontSize: 12,

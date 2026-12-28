@@ -17,6 +17,7 @@ class GasStationCard extends StatelessWidget {
     this.onTap,
     this.isFavorite = false,
     this.onFavoriteTap,
+    this.secondFuel,
   });
 
   factory GasStationCard.standard(
@@ -28,6 +29,7 @@ class GasStationCard extends StatelessWidget {
     int pointCount = 1,
     bool isFavorite = false,
     VoidCallback? onFavoriteTap,
+    FuelType? secondFuel,
   }) => GasStationCard._(
     key: key,
     station: station,
@@ -38,6 +40,7 @@ class GasStationCard extends StatelessWidget {
     pointCount: pointCount,
     isFavorite: isFavorite,
     onFavoriteTap: onFavoriteTap,
+    secondFuel: secondFuel,
   );
 
   factory GasStationCard.highlighted(
@@ -49,6 +52,7 @@ class GasStationCard extends StatelessWidget {
     int pointCount = 1,
     bool isFavorite = false,
     VoidCallback? onFavoriteTap,
+    FuelType? secondFuel,
   }) => GasStationCard._(
     key: key,
     station: station,
@@ -59,6 +63,7 @@ class GasStationCard extends StatelessWidget {
     pointCount: pointCount,
     isFavorite: isFavorite,
     onFavoriteTap: onFavoriteTap,
+    secondFuel: secondFuel,
   );
 
   /// Ce que la carte affichera en titre. Exposé pour que la liste puisse
@@ -75,6 +80,10 @@ class GasStationCard extends StatelessWidget {
 
   final GasStation station;
   final FuelType fuel;
+
+  /// Second carburant de l'utilisateur, dont le prix suit en petit.
+  final FuelType? secondFuel;
+
   final bool isHighlighted;
   final VoidCallback? onTap;
 
@@ -100,6 +109,7 @@ class GasStationCard extends StatelessWidget {
   /// quand elle ne suffit plus.
   String get _subtitle {
     final parts = [
+      if (station.isOutOfStock(fuel)) '${fuel.label} en rupture',
       // Inutile quand l'adresse occupe déjà le titre, faute d'enseigne.
       if (showAddress && station.brand != null)
         AddressFormatter.format(station.address),
@@ -117,9 +127,29 @@ class GasStationCard extends StatelessWidget {
     return parts.join(' · ');
   }
 
+  /// Rien si la station ne vend pas ce second carburant.
+  String? get _secondPrice {
+    final FuelType? secondFuel = this.secondFuel;
+
+    if (secondFuel == null) {
+      return null;
+    }
+
+    if (station.isOutOfStock(secondFuel)) {
+      return '${secondFuel.label} en rupture';
+    }
+
+    final double? price = station.priceFor(secondFuel);
+
+    return price == null
+        ? null
+        : '${secondFuel.label} ${_priceFormat.format(price)} €';
+  }
+
   @override
   Widget build(BuildContext context) {
     final price = station.priceFor(fuel);
+    final String? secondPrice = _secondPrice;
     final foreground = isHighlighted
         ? context.colors.onPrimary
         : context.colors.onSurface;
@@ -229,6 +259,17 @@ class GasStationCard extends StatelessWidget {
                         maxLines: 1,
                         style: TextStyle(color: foreground),
                       ),
+                      if (secondPrice != null)
+                        Text(
+                          secondPrice,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: isHighlighted
+                                ? context.colors.onPrimary
+                                : context.colors.onSurfaceSubtle,
+                          ),
+                        ),
                     ],
                   ),
                 ],

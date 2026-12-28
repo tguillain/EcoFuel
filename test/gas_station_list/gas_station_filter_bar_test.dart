@@ -263,7 +263,7 @@ void main() {
       expect(labelColor(tester, 'E85'), AppColors.light.onSelected);
     });
 
-    testWidgets('propose les marques du rayon et remonte le choix', (
+    testWidgets('propose les marques de la zone et remonte le choix', (
       tester,
     ) async {
       String? chosen = 'pas encore';

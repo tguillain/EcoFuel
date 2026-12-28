@@ -75,7 +75,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color onSurface;
 
   /// Piste du sélecteur de carburant, pastilles de tri non sélectionnées et
-  /// bouton de rayon.
+  /// bouton de temps de route.
   final Color surfaceMuted;
 
   /// Libellé d'un carburant non sélectionné.

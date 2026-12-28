@@ -1,6 +1,6 @@
 import 'package:ecofuel/gas_station_list/model/gas_station.dart';
 
-/// Une enseigne présente dans le rayon, et son nombre de stations.
+/// Une enseigne présente dans la zone, et son nombre de stations.
 typedef BrandCount = ({String brand, int count});
 
 /// Filtre des stations par enseigne, une seule à la fois comme le carburant.

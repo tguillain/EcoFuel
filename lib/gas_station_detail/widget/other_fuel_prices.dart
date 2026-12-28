@@ -27,7 +27,9 @@ class OtherFuelPrices extends StatelessWidget {
     final fuels = FuelType.values.where(
       (fuel) =>
           fuel != selectedFuel &&
-          (fuel.isPopular || station.priceFor(fuel) != null),
+          (fuel.isPopular ||
+              station.priceFor(fuel) != null ||
+              station.isOutOfStock(fuel)),
     );
 
     return Column(
@@ -49,6 +51,7 @@ class OtherFuelPrices extends StatelessWidget {
           _FuelPriceRow(
             label: fuel.label,
             price: station.priceFor(fuel),
+            isOutOfStock: station.isOutOfStock(fuel),
             priceFormat: priceFormat,
           ),
         ],
@@ -61,11 +64,13 @@ class _FuelPriceRow extends StatelessWidget {
   const _FuelPriceRow({
     required this.label,
     required this.price,
+    required this.isOutOfStock,
     required this.priceFormat,
   });
 
   final String label;
   final double? price;
+  final bool isOutOfStock;
   final NumberFormat priceFormat;
 
   @override
@@ -96,7 +101,7 @@ class _FuelPriceRow extends StatelessWidget {
                   ),
                 )
               : Text(
-                  'Indisponible',
+                  isOutOfStock ? 'En rupture' : 'Indisponible',
                   style: TextStyle(
                     fontSize: 14,
                     color: context.colors.onSurfaceFaint,

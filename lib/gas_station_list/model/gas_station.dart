@@ -1,4 +1,5 @@
 import 'package:ecofuel/gas_station_list/enum/fuel_type.dart';
+import 'package:ecofuel/gas_station_list/model/opening_hours.dart';
 
 class GasStation {
   const GasStation({
@@ -16,6 +17,7 @@ class GasStation {
     this.postalCode,
     this.priceUpdatedAtByFuel = const {},
     this.services = const [],
+    this.outOfStockFuels = const {},
   });
 
   final String id;
@@ -51,7 +53,13 @@ class GasStation {
   /// d'une source tierce et peut ne pas être connue.
   final String? brand;
 
+  /// Carburants que la station vend d'habitude, mais n'a plus en ce moment.
+  /// L'État n'en publie alors plus le prix.
+  final Set<FuelType> outOfStockFuels;
+
   double? priceFor(FuelType fuel) => pricesByFuel[fuel];
+
+  bool isOutOfStock(FuelType fuel) => outOfStockFuels.contains(fuel);
 
   DateTime? priceUpdatedAtFor(FuelType fuel) => priceUpdatedAtByFuel[fuel];
 
@@ -72,6 +80,7 @@ class GasStation {
     postalCode: postalCode,
     priceUpdatedAtByFuel: priceUpdatedAtByFuel,
     services: services,
+    outOfStockFuels: outOfStockFuels,
   );
 
   /// `null` quand la géométrie manque : mieux vaut écarter la station que lui
@@ -88,7 +97,7 @@ class GasStation {
 
     final address = json['adresse']?.toString() ?? 'Adresse inconnue';
     final city = json['ville']?.toString() ?? 'Ville inconnue';
-    final openingHours = _OpeningHours.fromJson(json, now ?? DateTime.now());
+    final openingHours = OpeningHours.fromJson(json, now ?? DateTime.now());
 
     return GasStation(
       id: json['id']?.toString() ?? '$address-$city',
@@ -116,7 +125,20 @@ class GasStation {
           for (final service in json['services_service'] as List)
             service.toString(),
       ],
+      outOfStockFuels: _outOfStockFuelsOf(json),
     );
+  }
+
+  /// L'API liste les ruptures dans un seul texte, « SP95;E85 ».
+  static Set<FuelType> _outOfStockFuelsOf(Map<String, dynamic> json) {
+    final labels =
+        json['carburants_rupture_temporaire']?.toString().split(';') ??
+        const <String>[];
+
+    return {
+      for (final fuel in FuelType.values)
+        if (labels.any((label) => label.trim() == fuel.label)) fuel,
+    };
   }
 
   /// L'API expose `geom` sous forme d'objet `{lat, lon}` ; la forme GeoJSON
@@ -161,128 +183,5 @@ class GasStation {
     }
 
     return double.tryParse(value.toString().replaceAll(',', '.'));
-  }
-}
-
-class _OpeningHours {
-  const _OpeningHours({
-    required this.isOpen24h,
-    required this.closingTime,
-    required this.isClosed,
-  });
-
-  const _OpeningHours.unknown()
-    : isOpen24h = false,
-      closingTime = null,
-      isClosed = false;
-
-  final bool isOpen24h;
-  final String? closingTime;
-  final bool isClosed;
-
-  static const List<String> _dayNames = [
-    'Lundi',
-    'Mardi',
-    'Mercredi',
-    'Jeudi',
-    'Vendredi',
-    'Samedi',
-    'Dimanche',
-  ];
-
-  factory _OpeningHours.fromJson(Map<String, dynamic> json, DateTime now) {
-    final automate = json['horaires_automate_24_24']?.toString().toLowerCase();
-
-    if (automate == 'oui') {
-      return const _OpeningHours(
-        isOpen24h: true,
-        closingTime: null,
-        isClosed: false,
-      );
-    }
-
-    final closingTime = _todayClosingTime(
-      json['horaires_jour']?.toString(),
-      now,
-    );
-
-    if (closingTime == null) {
-      return const _OpeningHours.unknown();
-    }
-
-    if (_isPast(closingTime, now)) {
-      return const _OpeningHours(
-        isOpen24h: false,
-        closingTime: null,
-        isClosed: true,
-      );
-    }
-
-    return _OpeningHours(
-      isOpen24h: false,
-      closingTime:
-          '${closingTime.hour}h'
-          '${_twoDigits(closingTime.minute)}',
-      isClosed: false,
-    );
-  }
-
-  static ({int hour, int minute})? _todayClosingTime(
-    String? dailyHours,
-    DateTime now,
-  ) {
-    final hours = dailyHours?.trim();
-
-    if (hours == null || hours.isEmpty) {
-      return null;
-    }
-
-    final today = _dayNames[now.weekday - 1];
-
-    for (final entry in hours.split(',')) {
-      final text = entry.trim();
-
-      if (!text.startsWith(today)) {
-        continue;
-      }
-
-      final range = text.replaceFirst(today, '').trim().split('-');
-
-      if (range.length != 2) {
-        return null;
-      }
-
-      return _parseTime(range[1].trim());
-    }
-
-    return null;
-  }
-
-  static ({int hour, int minute})? _parseTime(String time) {
-    final parts = time.split('.');
-
-    if (parts.length != 2) {
-      return null;
-    }
-
-    final hour = int.tryParse(parts[0]);
-
-    final minute = int.tryParse(parts[1]);
-
-    if (hour == null || minute == null) {
-      return null;
-    }
-
-    return (hour: hour, minute: minute);
-  }
-
-  static bool _isPast(({int hour, int minute}) time, DateTime now) {
-    return now.isAfter(
-      DateTime(now.year, now.month, now.day, time.hour, time.minute),
-    );
-  }
-
-  static String _twoDigits(int value) {
-    return value.toString().padLeft(2, '0');
   }
 }

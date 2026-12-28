@@ -20,6 +20,10 @@ import 'package:ecofuel/gas_station_list/widget/station_sheet_content.dart';
 import 'package:ecofuel/place_search/model/station_search.dart';
 import 'package:ecofuel/place_search/service/place_search_service.dart';
 import 'package:ecofuel/place_search/widget/place_search_sheet.dart';
+import 'package:ecofuel/preferences/model/saved_preferences.dart';
+import 'package:ecofuel/preferences/model/user_preferences.dart';
+import 'package:ecofuel/preferences/preferences_page.dart';
+import 'package:ecofuel/preferences/service/user_preferences_store.dart';
 import 'package:flutter/material.dart';
 
 class GasStationListPage extends StatefulWidget {
@@ -28,6 +32,7 @@ class GasStationListPage extends StatefulWidget {
     this.service = const GasStationService(),
     this.placeSearch = const PlaceSearchService(),
     this.favoritesStore,
+    this.preferencesStore,
   });
 
   final GasStationService service;
@@ -35,6 +40,9 @@ class GasStationListPage extends StatefulWidget {
 
   /// Où garder les favoris ; sans lui, les préférences de l'appareil.
   final FavoriteStationsStore? favoritesStore;
+
+  /// Où garder les réglages ; sans lui, les préférences de l'appareil.
+  final UserPreferencesStore? preferencesStore;
 
   @override
   State<GasStationListPage> createState() => _GasStationListPageState();
@@ -52,6 +60,10 @@ class _GasStationListPageState extends State<GasStationListPage> {
 
   late final FavoriteStations _favorites = FavoriteStations(
     widget.favoritesStore ?? PreferencesFavoriteStationsStore(),
+  );
+
+  late final SavedPreferences _preferences = SavedPreferences(
+    widget.preferencesStore ?? DeviceUserPreferencesStore(),
   );
 
   FuelType _selectedFuel = FuelType.e10;
@@ -73,10 +85,50 @@ class _GasStationListPageState extends State<GasStationListPage> {
     _nearby.addListener(_rebuild);
     _favorites.addListener(_rebuild);
 
-    _nearby.load();
     _favorites.load();
+    _restorePreferences();
+  }
 
+  /// Rien ne se charge avant les premiers réglages : la demande de position
+  /// arriverait sinon avant même de savoir ce qu'on cherche.
+  Future<void> _restorePreferences() async {
+    await _preferences.load();
+
+    final UserPreferences? saved = _preferences.current;
+
+    if (mounted && saved != null) {
+      _start(saved);
+    } else if (mounted) {
+      _rebuild();
+    }
+  }
+
+  void _start(UserPreferences preferences) {
+    _search(preferences);
     _refresher.start();
+  }
+
+  void _search(UserPreferences preferences) {
+    setState(() => _selectedFuel = preferences.fuel);
+    _nearby.travelTime = preferences.travelTime;
+    _nearby.load();
+  }
+
+  void _onFirstPreferences(UserPreferences preferences) {
+    _preferences.save(preferences);
+    _start(preferences);
+  }
+
+  Future<void> _editPreferences(UserPreferences current) async {
+    final UserPreferences? edited = await PreferencesPage.open(
+      context,
+      initial: current,
+    );
+
+    if (edited != null && mounted) {
+      _preferences.save(edited);
+      _search(edited);
+    }
   }
 
   @override
@@ -84,6 +136,7 @@ class _GasStationListPageState extends State<GasStationListPage> {
     _refresher.dispose();
     _nearby.dispose();
     _favorites.dispose();
+    _preferences.dispose();
 
     super.dispose();
   }
@@ -113,14 +166,14 @@ class _GasStationListPageState extends State<GasStationListPage> {
 
   void _onBrandChanged(String? brand) => setState(() => _selectedBrand = brand);
 
-  /// Change le lieu, le rayon et le carburant de la recherche d'un coup.
+  /// Change le lieu, le temps de route et le carburant de la recherche d'un coup.
   Future<void> _choosePlace() async {
     final StationSearch? search = await showPlaceSearchSheet(
       context,
       service: widget.placeSearch,
       initial: StationSearch(
         place: _nearby.place,
-        radius: _nearby.radius,
+        travelTime: _nearby.travelTime,
         fuel: _selectedFuel,
       ),
     );
@@ -128,7 +181,10 @@ class _GasStationListPageState extends State<GasStationListPage> {
     if (search != null && mounted) {
       setState(() => _selectedFuel = search.fuel);
 
-      await _nearby.searchAround(search.place, newRadius: search.radius);
+      await _nearby.searchAround(
+        search.place,
+        newTravelTime: search.travelTime,
+      );
     }
   }
 
@@ -144,7 +200,7 @@ class _GasStationListPageState extends State<GasStationListPage> {
       context,
       station: station,
       fuel: _selectedFuel,
-      radius: _nearby.radius,
+      travelTime: _nearby.travelTime,
       userCoordinates: coordinates,
       isCheapest: isCheapest,
     );
@@ -162,13 +218,24 @@ class _GasStationListPageState extends State<GasStationListPage> {
       favorites: _favorites,
       service: widget.service,
       fuel: _selectedFuel,
-      radius: _nearby.radius,
+      travelTime: _nearby.travelTime,
       userCoordinates: coordinates,
+      secondFuelOf: _preferences.current?.companionOf,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final UserPreferences? preferences = _preferences.current;
+
+    if (!_preferences.isLoaded) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (preferences == null) {
+      return PreferencesPage(onSaved: _onFirstPreferences);
+    }
+
     final List<GasStationGroup> groups = _visibleGroups;
     final List<BrandCount> brands = BrandFilter.availableBrands(
       _offeringStations,
@@ -189,8 +256,8 @@ class _GasStationListPageState extends State<GasStationListPage> {
                 onRefresh: _nearby.load,
                 listHeader: GasStationListPanel(
                   title: _headerTitle(groups.length),
-                  selectedRadius: _nearby.radius,
-                  onRadiusChanged: _nearby.changeRadius,
+                  selectedTravelTime: _nearby.travelTime,
+                  onTravelTimeChanged: _nearby.changeTravelTime,
                   sortCriterion: _sortCriterion,
                   selectedFuel: _selectedFuel,
                   onSortChanged: _onSortChanged,
@@ -207,8 +274,8 @@ class _GasStationListPageState extends State<GasStationListPage> {
                   onPlaceCleared: _nearby.place == null
                       ? null
                       : () => _nearby.searchAround(null),
-                  selectedRadius: _nearby.radius,
-                  onRadiusChanged: _nearby.changeRadius,
+                  selectedTravelTime: _nearby.travelTime,
+                  onTravelTimeChanged: _nearby.changeTravelTime,
                   selectedFuel: _selectedFuel,
                   onFuelChanged: _onFuelChanged,
                   sortCriterion: _sortCriterion,
@@ -224,18 +291,20 @@ class _GasStationListPageState extends State<GasStationListPage> {
                     GasStationMapBackground(
                       stations: [for (final group in groups) ...group.stations],
                       fuel: _selectedFuel,
-                      radius: _nearby.radius,
+                      travelTime: _nearby.travelTime,
                       userCoordinates: _nearby.userCoordinates,
                       searchCenter: _nearby.place?.coordinates,
                       coveredInsets: coveredInsets,
                       framingInsets: framingInsets,
                       onFavoritesTap: _openFavorites,
+                      onPreferencesTap: () => _editPreferences(preferences),
                     ),
                 sliverBuilder: (peekKey) => StationSheetContent(
                   isLoading: _nearby.isLoading,
                   groups: groups,
                   fuel: _selectedFuel,
-                  radius: _nearby.radius,
+                  secondFuel: preferences.companionOf(_selectedFuel),
+                  travelTime: _nearby.travelTime,
                   peekKey: peekKey,
                   updatedAt: _nearby.lastUpdatedAt,
                   onRetry: _nearby.load,

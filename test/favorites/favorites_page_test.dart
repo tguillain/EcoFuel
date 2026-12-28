@@ -1,7 +1,7 @@
 import 'package:ecofuel/favorites/favorites_page.dart';
 import 'package:ecofuel/favorites/model/favorite_stations.dart';
 import 'package:ecofuel/gas_station_list/enum/fuel_type.dart';
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
+import 'package:ecofuel/gas_station_list/enum/travel_time.dart';
 import 'package:ecofuel/gas_station_list/service/user_locator.dart';
 import 'package:ecofuel/gas_station_list/widget/gas_station_card.dart';
 import 'package:flutter/material.dart';
@@ -49,7 +49,7 @@ void main() {
             ],
           ),
           fuel: FuelType.e10,
-          radius: SearchRadius.fiveKm,
+          travelTime: TravelTime.tenMinutes,
           userCoordinates: const UserCoordinates(
             latitude: 47.2184,
             longitude: -1.5536,

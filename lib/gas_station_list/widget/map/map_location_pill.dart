@@ -1,5 +1,5 @@
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
-import 'package:ecofuel/gas_station_list/widget/search_radius_button.dart';
+import 'package:ecofuel/gas_station_list/enum/travel_time.dart';
+import 'package:ecofuel/gas_station_list/widget/travel_time_button.dart';
 import 'package:ecofuel/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 class MapLocationPill extends StatelessWidget {
   const MapLocationPill({
     super.key,
-    required this.radius,
+    required this.travelTime,
     required this.onTap,
     this.placeName,
     this.onCleared,
@@ -18,7 +18,7 @@ class MapLocationPill extends StatelessWidget {
   static const double _radius = 16;
   static const double _dotSize = 7;
 
-  final SearchRadius radius;
+  final TravelTime travelTime;
   final String? placeName;
   final VoidCallback onTap;
   final VoidCallback? onCleared;
@@ -31,7 +31,7 @@ class MapLocationPill extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
-        boxShadow: const [SearchRadiusButton.floatingShadow],
+        boxShadow: const [TravelTimeButton.floatingShadow],
       ),
       child: Material(
         color: context.colors.surface,
@@ -63,8 +63,8 @@ class MapLocationPill extends StatelessWidget {
                 Expanded(
                   child: Text(
                     placeName == null
-                        ? 'Autour de moi · ${radius.label}'
-                        : '$placeName · ${radius.label}',
+                        ? 'Autour de moi · ${travelTime.label}'
+                        : '$placeName · ${travelTime.label}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

@@ -1,7 +1,7 @@
 import 'package:ecofuel/gas_station_detail/gas_station_detail_page.dart';
 import 'package:ecofuel/gas_station_detail/service/directions_launcher.dart';
 import 'package:ecofuel/gas_station_list/enum/fuel_type.dart';
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
+import 'package:ecofuel/gas_station_list/enum/travel_time.dart';
 import 'package:ecofuel/gas_station_list/model/gas_station.dart';
 import 'package:ecofuel/gas_station_list/model/route_result.dart';
 import 'package:ecofuel/gas_station_list/service/route_service.dart';
@@ -54,7 +54,7 @@ void main() {
         home: GasStationDetailPage(
           station: station,
           fuel: FuelType.e10,
-          radius: SearchRadius.fiveKm,
+          travelTime: TravelTime.tenMinutes,
           userCoordinates: coordinates,
           isCheapest: isCheapest,
           routeService: routeService,
@@ -73,7 +73,7 @@ void main() {
     ) async {
       await pumpDetail(tester);
 
-      expect(find.text('E10 · LA MOINS CHÈRE À 5 KM'), findsOneWidget);
+      expect(find.text('E10 · LA MOINS CHÈRE À 10 MIN'), findsOneWidget);
       expect(find.text('1,669'), findsOneWidget);
       expect(find.text('Intermarché'), findsOneWidget);
       expect(find.textContaining(', 44400 Rezé\n'), findsOneWidget);

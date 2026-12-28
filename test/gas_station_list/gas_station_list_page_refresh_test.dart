@@ -1,4 +1,4 @@
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
+import 'package:ecofuel/gas_station_list/enum/travel_time.dart';
 import 'package:ecofuel/gas_station_list/widget/gas_station_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,7 +76,9 @@ void main() {
       expect(find.textContaining('Mis à jour à'), findsOneWidget);
     });
 
-    testWidgets('recharge les stations quand le rayon change', (tester) async {
+    testWidgets('recharge les stations quand le temps de route change', (
+      tester,
+    ) async {
       final service = FakeGasStationService(
         stations: [buildGasStation(id: 'a', price: 1.70, distanceInKm: 1)],
       );
@@ -87,16 +89,16 @@ void main() {
       // Seul le bouton de l'en-tête affiché répond : celui de la liste est
       // masqué tant que la carte est ouverte.
       await tester.tap(
-        find.byTooltip('Changer le rayon de recherche').hitTestable(),
+        find.byTooltip('Changer le temps de route').hitTestable(),
       );
       await tester.pumpAndSettle();
       await tester.tap(
-        find.widgetWithText(PopupMenuItem<SearchRadius>, '25 km'),
+        find.widgetWithText(PopupMenuItem<TravelTime>, '20 min'),
       );
       await tester.pumpAndSettle();
 
       expect(service.callCount, 2);
-      expect(service.lastRadius, SearchRadius.twentyFiveKm);
+      expect(service.lastTravelTime, TravelTime.twentyMinutes);
     });
   });
 }

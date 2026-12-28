@@ -28,6 +28,7 @@ class GasStationCardList extends StatelessWidget {
     this.updatedAt,
     this.favoriteIds = const {},
     this.onFavoriteTap,
+    this.secondFuel,
   });
 
   /// Marges de la liste. Le haut est réduit : la poignée de la feuille, juste
@@ -37,6 +38,7 @@ class GasStationCardList extends StatelessWidget {
   /// Jamais vide : l'appelant affiche un état vide à la place.
   final List<GasStationGroup> groups;
   final FuelType fuel;
+  final FuelType? secondFuel;
   final GasStationTapCallback onStationTap;
 
   /// Posée sur le bloc des [peekCount] premières cartes, marge haute
@@ -115,6 +117,7 @@ class GasStationCardList extends StatelessWidget {
           pointCount: group.pointCount,
           isFavorite: favoriteIds.contains(station.id),
           onFavoriteTap: _favoriteTapFor(station),
+          secondFuel: secondFuel,
         );
       }
 
@@ -127,6 +130,7 @@ class GasStationCardList extends StatelessWidget {
         pointCount: group.pointCount,
         isFavorite: favoriteIds.contains(station.id),
         onFavoriteTap: _favoriteTapFor(station),
+        secondFuel: secondFuel,
       );
     }
 

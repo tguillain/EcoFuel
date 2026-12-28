@@ -3,7 +3,7 @@ import 'package:ecofuel/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Ouvre, sous [child], le menu des enseignes présentes dans le rayon, avec
+/// Ouvre, sous [child], le menu des enseignes présentes dans la zone, avec
 /// leur nombre de stations. « Toutes les marques » enlève le filtre.
 ///
 /// Partagé par l'en-tête de la carte et celui de la liste, qui dessinent

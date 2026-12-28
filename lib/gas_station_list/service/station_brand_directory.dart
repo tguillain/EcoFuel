@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
 import 'package:ecofuel/gas_station_list/model/geo_distance.dart';
 import 'package:ecofuel/gas_station_list/service/user_locator.dart';
 import 'package:flutter/foundation.dart';
@@ -26,7 +25,7 @@ class BrandedLocation {
 abstract interface class StationBrandDirectory {
   Future<List<BrandedLocation>> brandsAround({
     required UserCoordinates center,
-    required SearchRadius radius,
+    required double reachInKm,
   });
 }
 
@@ -54,17 +53,17 @@ class AssetStationBrandDirectory implements StationBrandDirectory {
   @override
   Future<List<BrandedLocation>> brandsAround({
     required UserCoordinates center,
-    required SearchRadius radius,
+    required double reachInKm,
   }) async {
     final all = await _all;
 
     // Un simple cadre suffit à écarter le reste de la France : le
     // rapprochement fin, au mètre, revient ensuite à [BrandMatcher]. La marge
     // garde les enseignes d'une station posée au bord du rayon.
-    final reachKm = radius.inKm + BrandMatcher.toleranceInMeters / 1000;
-    final latitudeSpan = reachKm / _kmPerLatitudeDegree;
+    final searchedKm = reachInKm + BrandMatcher.toleranceInMeters / 1000;
+    final latitudeSpan = searchedKm / _kmPerLatitudeDegree;
     final longitudeSpan =
-        reachKm /
+        searchedKm /
         (_kmPerLatitudeDegree * math.cos(center.latitude * math.pi / 180));
 
     return [
@@ -100,7 +99,7 @@ class EmptyStationBrandDirectory implements StationBrandDirectory {
   @override
   Future<List<BrandedLocation>> brandsAround({
     required UserCoordinates center,
-    required SearchRadius radius,
+    required double reachInKm,
   }) async => const [];
 }
 

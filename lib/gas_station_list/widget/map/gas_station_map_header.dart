@@ -1,10 +1,10 @@
 import 'package:ecofuel/gas_station_list/enum/fuel_type.dart';
 import 'package:ecofuel/gas_station_list/enum/gas_station_sort_criterion.dart';
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
+import 'package:ecofuel/gas_station_list/enum/travel_time.dart';
 import 'package:ecofuel/gas_station_list/model/brand_filter.dart';
 import 'package:ecofuel/gas_station_list/widget/brand_menu_button.dart';
 import 'package:ecofuel/gas_station_list/widget/map/map_location_pill.dart';
-import 'package:ecofuel/gas_station_list/widget/search_radius_button.dart';
+import 'package:ecofuel/gas_station_list/widget/travel_time_button.dart';
 import 'package:ecofuel/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -19,8 +19,8 @@ import 'package:flutter/material.dart';
 class GasStationMapHeader extends StatelessWidget {
   const GasStationMapHeader({
     super.key,
-    required this.selectedRadius,
-    required this.onRadiusChanged,
+    required this.selectedTravelTime,
+    required this.onTravelTimeChanged,
     required this.selectedFuel,
     required this.onFuelChanged,
     required this.sortCriterion,
@@ -37,14 +37,14 @@ class GasStationMapHeader extends StatelessWidget {
   static const double _gap = 10;
   static const double _chipGap = 8;
 
-  final SearchRadius selectedRadius;
-  final ValueChanged<SearchRadius> onRadiusChanged;
+  final TravelTime selectedTravelTime;
+  final ValueChanged<TravelTime> onTravelTimeChanged;
   final FuelType selectedFuel;
   final ValueChanged<FuelType> onFuelChanged;
   final GasStationSortCriterion sortCriterion;
   final ValueChanged<GasStationSortCriterion> onSortChanged;
 
-  /// Enseignes du rayon proposées au filtre ; `selectedBrand` nul : toutes.
+  /// Enseignes de la zone proposées au filtre ; `selectedBrand` nul : toutes.
   final List<BrandCount> brands;
   final String? selectedBrand;
   final ValueChanged<String?> onBrandChanged;
@@ -70,15 +70,15 @@ class GasStationMapHeader extends StatelessWidget {
             children: [
               Expanded(
                 child: MapLocationPill(
-                  radius: selectedRadius,
+                  travelTime: selectedTravelTime,
                   placeName: placeName,
                   onTap: onPlaceTap,
                   onCleared: onPlaceCleared,
                 ),
               ),
-              SearchRadiusButton(
-                selectedRadius: selectedRadius,
-                onRadiusChanged: onRadiusChanged,
+              TravelTimeButton(
+                selectedTravelTime: selectedTravelTime,
+                onTravelTimeChanged: onTravelTimeChanged,
                 isFloating: true,
               ),
             ],

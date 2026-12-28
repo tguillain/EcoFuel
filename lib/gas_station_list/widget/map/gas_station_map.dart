@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:ecofuel/gas_station_detail/gas_station_detail_page.dart';
 import 'package:ecofuel/gas_station_list/enum/fuel_type.dart';
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
+import 'package:ecofuel/gas_station_list/enum/travel_time.dart';
 import 'package:ecofuel/gas_station_list/model/gas_station.dart';
 import 'package:ecofuel/gas_station_list/service/route_service.dart';
 import 'package:ecofuel/gas_station_list/service/user_locator.dart';
@@ -21,9 +21,10 @@ class GasStationMap extends StatefulWidget {
     required this.stations,
     required this.fuel,
     required this.userCoordinates,
-    required this.radius,
+    required this.travelTime,
     this.searchCenter,
     this.onFavoritesTap,
+    this.onPreferencesTap,
     this.routeService = const RouteService(),
     this.coveredInsets = const AlwaysStoppedAnimation(EdgeInsets.zero),
     this.framingInsets = EdgeInsets.zero,
@@ -32,7 +33,7 @@ class GasStationMap extends StatefulWidget {
   final List<GasStation> stations;
   final FuelType fuel;
   final UserCoordinates userCoordinates;
-  final SearchRadius radius;
+  final TravelTime travelTime;
 
   /// Lieu cherché à la place de la position de l'utilisateur : la carte se
   /// cadre sur lui, le repère de l'utilisateur restant à sa place.
@@ -40,6 +41,7 @@ class GasStationMap extends StatefulWidget {
 
   /// Ouvre l'écran des favoris, depuis le bouton à gauche du recentrage.
   final VoidCallback? onFavoritesTap;
+  final VoidCallback? onPreferencesTap;
 
   /// Donne à la fiche d'une station la durée du trajet.
   final RouteService routeService;
@@ -86,12 +88,12 @@ class _GasStationMapState extends State<GasStationMap> {
   LatLng get _centerPosition => LatLng(_center.latitude, _center.longitude);
 
   /// Zoom de repli, utilisé tant qu'aucune station n'est affichée.
-  double get _zoom => MapZoom.forRadius(widget.radius);
+  double get _zoom => MapZoom.forTravelTime(widget.travelTime);
 
   MapStationSelection get _selection => MapStationSelection(
     stations: widget.stations,
     fuel: widget.fuel,
-    limit: widget.radius.mapStationLimit,
+    limit: widget.travelTime.mapStationLimit,
   );
 
   /// Marges de cadrage : une marge fixe tout autour, plus ce que l'interface
@@ -120,7 +122,7 @@ class _GasStationMapState extends State<GasStationMap> {
 
   /// Cadrage englobant le centre de la recherche et ses stations.
   ///
-  /// Remplace le cercle de rayon : la zone couverte se lit dans ce que la carte
+  /// Remplace le cercle de recherche : la zone couverte se lit dans ce que la carte
   /// montre, sans poser un disque bleu par-dessus les rues.
   CameraFit? get _stationsFit {
     final List<GasStation> stations = _selection.visible;
@@ -147,7 +149,7 @@ class _GasStationMapState extends State<GasStationMap> {
       context,
       station: station,
       fuel: widget.fuel,
-      radius: widget.radius,
+      travelTime: widget.travelTime,
       userCoordinates: widget.userCoordinates,
       isCheapest: station.id == _selection.cheapest?.id,
       routeService: widget.routeService,
@@ -158,7 +160,7 @@ class _GasStationMapState extends State<GasStationMap> {
   void didUpdateWidget(covariant GasStationMap oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    final bool radiusChanged = oldWidget.radius != widget.radius;
+    final bool travelTimeChanged = oldWidget.travelTime != widget.travelTime;
 
     final bool positionChanged = _hasMovedSignificantly(
       oldWidget.searchCenter ?? oldWidget.userCoordinates,
@@ -173,7 +175,7 @@ class _GasStationMapState extends State<GasStationMap> {
 
     // Le cadrage suit les stations affichées : changer de carburant change la
     // liste, donc l'étendue à montrer.
-    if (radiusChanged || positionChanged || fuelChanged || framingChanged) {
+    if (travelTimeChanged || positionChanged || fuelChanged || framingChanged) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _centerMap();
       });
@@ -234,6 +236,7 @@ class _GasStationMapState extends State<GasStationMap> {
                 child: GasStationMapOverlays(
                   onRecenter: _centerMap,
                   onFavoritesTap: widget.onFavoritesTap,
+                  onPreferencesTap: widget.onPreferencesTap,
                 ),
               ),
             ),

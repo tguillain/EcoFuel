@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
 import 'package:ecofuel/gas_station_list/service/station_brand_directory.dart';
 import 'package:ecofuel/gas_station_list/service/user_locator.dart';
 import 'package:flutter/services.dart';
@@ -98,14 +97,14 @@ void main() {
 
     test('ne garde que les enseignes autour du centre', () async {
       final brands = await AssetStationBrandDirectory(bundle: bundle)
-          .brandsAround(center: center, radius: SearchRadius.fiveKm);
+          .brandsAround(center: center, reachInKm: 5);
 
       expect(brands.map((brand) => brand.brand), ['TotalEnergies']);
     });
 
     test('élargit la recherche avec le rayon', () async {
       final brands = await AssetStationBrandDirectory(bundle: bundle)
-          .brandsAround(center: center, radius: SearchRadius.tenKm);
+          .brandsAround(center: center, reachInKm: 10);
 
       expect(brands.map((brand) => brand.brand), ['TotalEnergies', 'Esso']);
     });
@@ -117,7 +116,7 @@ void main() {
 
       final brands = await AssetStationBrandDirectory().brandsAround(
         center: center,
-        radius: SearchRadius.fiveKm,
+        reachInKm: 5,
       );
 
       expect(brands.length, greaterThan(20));

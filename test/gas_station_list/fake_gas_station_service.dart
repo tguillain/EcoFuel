@@ -1,5 +1,8 @@
 import 'package:ecofuel/favorites/service/favorite_stations_store.dart';
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
+import 'package:ecofuel/gas_station_list/enum/fuel_type.dart';
+import 'package:ecofuel/gas_station_list/enum/travel_time.dart';
+import 'package:ecofuel/preferences/model/user_preferences.dart';
+import 'package:ecofuel/preferences/service/user_preferences_store.dart';
 import 'package:ecofuel/gas_station_list/gas_station_list_page.dart';
 import 'package:ecofuel/gas_station_list/model/gas_station.dart';
 import 'package:ecofuel/gas_station_list/service/gas_station_service.dart';
@@ -13,6 +16,7 @@ Future<void> pumpGasStationListPage(
   GasStationService service, {
   PlaceSearchService placeSearch = const PlaceSearchService(),
   FavoriteStationsStore? favoritesStore,
+  UserPreferencesStore? preferencesStore,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -20,9 +24,30 @@ Future<void> pumpGasStationListPage(
         service: service,
         placeSearch: placeSearch,
         favoritesStore: favoritesStore ?? InMemoryFavoriteStationsStore(),
+        preferencesStore:
+            preferencesStore ??
+            InMemoryUserPreferencesStore(
+              const UserPreferences(
+                fuel: FuelType.e10,
+                travelTime: TravelTime.fifteenMinutes,
+              ),
+            ),
       ),
     ),
   );
+}
+
+/// Réglages gardés en mémoire ; `null` simule la première ouverture.
+class InMemoryUserPreferencesStore implements UserPreferencesStore {
+  InMemoryUserPreferencesStore(this.saved);
+
+  UserPreferences? saved;
+
+  @override
+  Future<UserPreferences?> load() async => saved;
+
+  @override
+  Future<void> save(UserPreferences preferences) async => saved = preferences;
 }
 
 /// Favoris gardés en mémoire : les préférences de l'appareil n'existent pas
@@ -60,8 +85,8 @@ class FakeGasStationService implements GasStationService {
   /// ont été demandées.
   int callCount = 0;
 
-  /// Dernier rayon reçu.
-  SearchRadius? lastRadius;
+  /// Dernier temps de route reçu.
+  TravelTime? lastTravelTime;
 
   /// Dernier centre de recherche reçu.
   UserCoordinates? lastCoordinates;
@@ -86,12 +111,12 @@ class FakeGasStationService implements GasStationService {
   /// Simule la récupération des stations.
   @override
   Future<List<GasStation>> fetchNearbyStations({
-    required SearchRadius radius,
+    required TravelTime travelTime,
     UserCoordinates? coordinates,
   }) async {
     callCount++;
 
-    lastRadius = radius;
+    lastTravelTime = travelTime;
 
     lastCoordinates = coordinates;
 

@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 /// Une station placée sur la carte, avec la couleur de son marqueur.
 typedef MapMarkerEntry = ({GasStation station, Color color});
 
-/// Choisit les stations à placer sur la carte parmi celles du rayon.
+/// Choisit les stations à placer sur la carte parmi celles de la zone.
 class MapStationSelection {
   const MapStationSelection({
     required this.stations,
@@ -63,7 +63,7 @@ class MapStationSelection {
     return entries;
   }
 
-  /// La moins chère du rayon, que sa fiche signale. Elle peut manquer aux
+  /// La moins chère de la zone, que sa fiche signale. Elle peut manquer aux
   /// meilleures si elle est loin : la fiche d'une autre ne doit pas alors
   /// prétendre au titre.
   GasStation? get cheapest {

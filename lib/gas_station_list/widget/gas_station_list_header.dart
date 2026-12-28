@@ -1,16 +1,16 @@
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
-import 'package:ecofuel/gas_station_list/widget/search_radius_button.dart';
+import 'package:ecofuel/gas_station_list/enum/travel_time.dart';
+import 'package:ecofuel/gas_station_list/widget/travel_time_button.dart';
 import 'package:ecofuel/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Surtitre, compteur, et bouton de rayon à droite, aux valeurs de l'artboard
+/// Surtitre, compteur, et bouton de temps de route à droite, aux valeurs de l'artboard
 /// « Liste seule · cartes + filtres ».
 class GasStationListHeader extends StatelessWidget {
   const GasStationListHeader({
     super.key,
-    required this.selectedRadius,
-    required this.onRadiusChanged,
+    required this.selectedTravelTime,
+    required this.onTravelTimeChanged,
     required this.title,
     this.placeName,
     this.onPlaceTap,
@@ -18,8 +18,8 @@ class GasStationListHeader extends StatelessWidget {
 
   static const double _gap = 3;
 
-  final SearchRadius selectedRadius;
-  final ValueChanged<SearchRadius> onRadiusChanged;
+  final TravelTime selectedTravelTime;
+  final ValueChanged<TravelTime> onTravelTimeChanged;
   final String title;
 
   /// Lieu cherché à la place de la position de l'utilisateur ; `null`
@@ -41,7 +41,7 @@ class GasStationListHeader extends StatelessWidget {
             children: [
               _PlaceEyebrow(
                 text:
-                    'Autour de ${placeName ?? 'moi'} · ${selectedRadius.label}'
+                    'Autour de ${placeName ?? 'moi'} · ${selectedTravelTime.label}'
                         .toUpperCase(),
                 onTap: onPlaceTap,
               ),
@@ -57,9 +57,9 @@ class GasStationListHeader extends StatelessWidget {
             ],
           ),
         ),
-        SearchRadiusButton(
-          selectedRadius: selectedRadius,
-          onRadiusChanged: onRadiusChanged,
+        TravelTimeButton(
+          selectedTravelTime: selectedTravelTime,
+          onTravelTimeChanged: onTravelTimeChanged,
         ),
       ],
     );

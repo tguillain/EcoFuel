@@ -1,7 +1,7 @@
 import 'package:ecofuel/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
-/// Un choix unique parmi quelques valeurs, en pastilles : le rayon ou le
+/// Un choix unique parmi quelques valeurs, en pastilles : le temps de route ou le
 /// carburant du panneau de recherche.
 class SearchOptionChips<T> extends StatelessWidget {
   const SearchOptionChips({

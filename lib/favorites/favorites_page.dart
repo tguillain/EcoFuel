@@ -3,7 +3,7 @@ import 'package:ecofuel/favorites/widget/favorites_header.dart';
 import 'package:ecofuel/gas_station_detail/gas_station_detail_page.dart';
 import 'package:ecofuel/gas_station_list/enum/fuel_type.dart';
 import 'package:ecofuel/gas_station_list/enum/gas_station_sort_criterion.dart';
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
+import 'package:ecofuel/gas_station_list/enum/travel_time.dart';
 import 'package:ecofuel/gas_station_list/model/gas_station.dart';
 import 'package:ecofuel/gas_station_list/service/gas_station_service.dart';
 import 'package:ecofuel/gas_station_list/service/user_locator.dart';
@@ -12,7 +12,7 @@ import 'package:ecofuel/gas_station_list/widget/message_state.dart';
 import 'package:ecofuel/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
-/// Les stations mises en favori, avec leur prix à jour, même hors du rayon de
+/// Les stations mises en favori, avec leur prix à jour, même hors de la zone de
 /// recherche, de la moins chère à la plus chère.
 class FavoritesPage extends StatefulWidget {
   const FavoritesPage({
@@ -20,27 +20,32 @@ class FavoritesPage extends StatefulWidget {
     required this.favorites,
     required this.service,
     required this.fuel,
-    required this.radius,
+    required this.travelTime,
     required this.userCoordinates,
+    this.secondFuelOf,
   });
 
   final FavoriteStations favorites;
   final GasStationService service;
   final FuelType fuel;
 
-  /// Rayon de la recherche en cours, que la fiche d'une station rappelle.
-  final SearchRadius radius;
+  /// Temps de route de la recherche en cours, que la fiche d'une station rappelle.
+  final TravelTime travelTime;
 
   /// Point de départ des distances affichées.
   final UserCoordinates userCoordinates;
+
+  /// Second carburant à montrer à côté de celui choisi.
+  final FuelType? Function(FuelType fuel)? secondFuelOf;
 
   static Future<void> open(
     BuildContext context, {
     required FavoriteStations favorites,
     required GasStationService service,
     required FuelType fuel,
-    required SearchRadius radius,
+    required TravelTime travelTime,
     required UserCoordinates userCoordinates,
+    FuelType? Function(FuelType fuel)? secondFuelOf,
   }) {
     return Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -48,8 +53,9 @@ class FavoritesPage extends StatefulWidget {
           favorites: favorites,
           service: service,
           fuel: fuel,
-          radius: radius,
+          travelTime: travelTime,
           userCoordinates: userCoordinates,
+          secondFuelOf: secondFuelOf,
         ),
       ),
     );
@@ -130,7 +136,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
       context,
       station: station,
       fuel: _fuel,
-      radius: widget.radius,
+      travelTime: widget.travelTime,
       userCoordinates: widget.userCoordinates,
     );
   }
@@ -187,6 +193,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
           GasStationCard.standard(
             station,
             fuel: _fuel,
+            secondFuel: widget.secondFuelOf?.call(_fuel),
             key: ValueKey(station.id),
             onTap: () => _openDetail(station),
             isFavorite: true,

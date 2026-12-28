@@ -1,5 +1,5 @@
 import 'package:ecofuel/gas_station_list/enum/fuel_type.dart';
-import 'package:ecofuel/gas_station_list/enum/search_radius.dart';
+import 'package:ecofuel/gas_station_list/enum/travel_time.dart';
 import 'package:ecofuel/gas_station_list/model/gas_station.dart';
 import 'package:ecofuel/gas_station_list/service/user_locator.dart';
 import 'package:ecofuel/gas_station_list/widget/map/gas_station_map.dart';
@@ -13,22 +13,24 @@ class GasStationMapBackground extends StatelessWidget {
     super.key,
     required this.stations,
     required this.fuel,
-    required this.radius,
+    required this.travelTime,
     required this.coveredInsets,
     required this.framingInsets,
     this.userCoordinates,
     this.searchCenter,
     this.onFavoritesTap,
+    this.onPreferencesTap,
   });
 
   final List<GasStation> stations;
   final FuelType fuel;
-  final SearchRadius radius;
+  final TravelTime travelTime;
   final ValueListenable<EdgeInsets> coveredInsets;
   final EdgeInsets framingInsets;
   final UserCoordinates? userCoordinates;
   final UserCoordinates? searchCenter;
   final VoidCallback? onFavoritesTap;
+  final VoidCallback? onPreferencesTap;
 
   @override
   Widget build(BuildContext context) {
@@ -46,10 +48,11 @@ class GasStationMapBackground extends StatelessWidget {
       fuel: fuel,
       userCoordinates: coordinates,
       searchCenter: searchCenter,
-      radius: radius,
+      travelTime: travelTime,
       coveredInsets: coveredInsets,
       framingInsets: framingInsets,
       onFavoritesTap: onFavoritesTap,
+      onPreferencesTap: onPreferencesTap,
     );
   }
 }
